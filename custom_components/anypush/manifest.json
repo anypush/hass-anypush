@@ -1,0 +1,12 @@
+{
+  "domain": "anypush",
+  "name": "anypush",
+  "codeowners": ["@anypush"],
+  "config_flow": true,
+  "documentation": "https://github.com/anypush/hass-anypush",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/anypush/hass-anypush/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,48 @@
+send:
+  target:
+    entity:
+      domain: notify
+      integration: anypush
+  fields:
+    message:
+      required: true
+      example: "The front door opened"
+      selector:
+        text:
+          multiline: true
+    title:
+      example: "Front door"
+      selector:
+        text:
+    priority:
+      example: "high"
+      selector:
+        select:
+          options:
+            - "low"
+            - "normal"
+            - "high"
+          mode: dropdown
+          translation_key: "priority"
+    url:
+      example: "https://example.com/logs/42"
+      selector:
+        text:
+          type: url
+
+heartbeat:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: anypush
+    status:
+      default: 0
+      example: 0
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: box

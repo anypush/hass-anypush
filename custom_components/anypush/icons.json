@@ -1,0 +1,10 @@
+{
+  "services": {
+    "send": {
+      "service": "mdi:message-arrow-right"
+    },
+    "heartbeat": {
+      "service": "mdi:heart-pulse"
+    }
+  }
+}

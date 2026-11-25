@@ -1,0 +1,110 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an anypush channel",
+        "description": "In the anypush app, open the channel and copy its address. Setup only checks the address: it sends nothing to your phone.",
+        "data": {
+          "name": "Name",
+          "address": "Channel address"
+        },
+        "data_description": {
+          "name": "The name of this channel in Home Assistant, for example Front door.",
+          "address": "The channel address from the app, or only the token at its end. Keep it secret: anyone who has it can send to your phone."
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "This is not an anypush channel address. Paste the address as the app shows it, or only its token: 24 to 52 characters, lowercase letters a to z and digits 2 to 7.",
+      "name_required": "Enter a name for this channel."
+    },
+    "abort": {
+      "already_configured": "This anypush channel is already set up."
+    }
+  },
+  "exceptions": {
+    "timeout": {
+      "message": "anypush did not answer within 10 seconds. The message may not have been sent."
+    },
+    "cannot_connect": {
+      "message": "Could not reach anypush ({error})."
+    },
+    "channel_not_found": {
+      "message": "anypush has no channel at this address: the channel was deleted in the app, or the address is wrong. Delete this entry and add the channel again with its current address."
+    },
+    "checkin_channel": {
+      "message": "This anypush channel is a check-in channel and does not take this request (HTTP 409)."
+    },
+    "too_large": {
+      "message": "The message is too large for anypush: the whole request can be at most 64 KiB."
+    },
+    "invalid_message": {
+      "message": "anypush refused the message: a field is wrong."
+    },
+    "invalid_message_reason": {
+      "message": "anypush refused the message: {reason}"
+    },
+    "rate_limited": {
+      "message": "anypush rate limit reached: at most 60 messages a minute per channel, and the daily cap of the app. Try again later."
+    },
+    "rate_limited_retry_after": {
+      "message": "anypush rate limit reached: at most 60 messages a minute per channel, and the daily cap of the app. Try again in {retry_after} seconds."
+    },
+    "unavailable": {
+      "message": "anypush is briefly unavailable. Try again later."
+    },
+    "unavailable_retry_after": {
+      "message": "anypush is briefly unavailable. Try again in {retry_after} seconds."
+    },
+    "unexpected_status": {
+      "message": "anypush answered with an unexpected HTTP status {status}."
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send a message",
+      "description": "Sends a message to anypush channels, with a priority and a link that opens when the notification is tapped.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "The text of the notification, 1 to 4096 characters."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Shown above the message, at most 256 characters."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Low, normal or high. Without it, anypush uses normal."
+        },
+        "url": {
+          "name": "Tap link",
+          "description": "An http or https link that opens when the notification is tapped."
+        }
+      }
+    },
+    "heartbeat": {
+      "name": "Report exit status",
+      "description": "Reports the exit status of a job to an anypush channel. Status 0 is a silent heartbeat: no notification, and it restarts the clock that tells you when the channel goes quiet. Status 1 to 255 sends a high-priority alert, at most once an hour per status.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Channel",
+          "description": "The anypush channel to report to."
+        },
+        "status": {
+          "name": "Exit status",
+          "description": "0 to 255, as a shell prints it. Without it, the status is 0."
+        }
+      }
+    }
+  }
+}
