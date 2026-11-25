@@ -1,5 +1,8 @@
 """Tests for the anypush config flow."""
 
+from collections.abc import Generator
+import logging
+
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
@@ -12,6 +15,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from .conftest import FAKE_ADDRESS, FAKE_TOKEN, OTHER_FAKE_TOKEN
+
+
+@pytest.fixture(autouse=True)
+def no_token_in_log(caplog: pytest.LogCaptureFixture) -> Generator[None]:
+    """No step of the flow, or the setup it starts, logs a token."""
+    caplog.set_level(logging.DEBUG)
+    yield
+    # In teardown, caplog.records is the teardown phase only: read the others.
+    records = caplog.get_records("setup") + caplog.get_records("call")
+    assert records, "nothing was captured: the check would prove nothing"
+    formatter = logging.Formatter()
+    text = "\n".join(formatter.format(record) for record in records)
+    for token in (FAKE_TOKEN, OTHER_FAKE_TOKEN):
+        assert token not in text
 
 
 async def _start(hass: HomeAssistant) -> str:
