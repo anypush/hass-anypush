@@ -135,8 +135,11 @@ def test_no_real_channel_address_in_repo() -> None:
             or ".venv" in path.parts
             or ".git" in path.parts
             or "__pycache__" in path.parts
+            or ".pytest_cache" in path.parts
             or path.suffix == ".png"
         ):
             continue
-        for token in address.findall(path.read_text(encoding="utf-8")):
+        # Binary leftovers of a local run (.coverage) hold no address as text; read what decodes.
+        text = path.read_bytes().decode("utf-8", errors="ignore")
+        for token in address.findall(text):
             assert token in allowed, f"channel address in {path.relative_to(ROOT)}"
