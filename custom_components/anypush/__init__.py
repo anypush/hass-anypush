@@ -1,4 +1,4 @@
-"""The anypush integration: Home Assistant notifications on your Android phone."""
+"""The anypush integration: Home Assistant messages on your anypush channels."""
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant

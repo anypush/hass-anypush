@@ -1,10 +1,16 @@
 # anypush for Home Assistant
 
-Send Home Assistant notifications to your Android phone with [anypush](https://anypush.app).
+Send Home Assistant messages to an [anypush](https://anypush.app) channel.
 
-anypush is an Android app (Android 7 and up, on Google Play as `app.anypush`). In the app you
-make a channel and copy its address; this integration sends messages to that address. anypush is
-free to start and has no ads.
+If you only want notifications on your own phone, Home Assistant's companion app already does
+that. Use this integration for what comes with a channel: an alert when Home Assistant stops
+sending its heartbeat (you set up the automation), sharing a channel with people who have no Home
+Assistant account, and one inbox with your other scripts and AI agents.
+
+anypush is an app for Android (7 and up, on [Google Play](https://play.google.com/store/apps/details?id=app.anypush))
+and iPhone ([App Store](https://apps.apple.com/app/id6843514777)). In the app you make a channel
+and copy its address; this integration sends messages to that address. anypush is free to start
+and has no ads.
 
 ## What it does
 
@@ -23,7 +29,7 @@ nothing to your phone.
 ## Requirements
 
 - Home Assistant 2026.10 or later (tested with 2026.10.4).
-- The anypush app on an Android phone, and the address of a channel made in it.
+- The anypush app on an Android phone or iPhone, and the address of a channel made in it.
 
 ## Install
 
