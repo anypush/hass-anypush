@@ -16,8 +16,11 @@ and has no ads.
 
 - Every anypush channel you add becomes a notify entity, for example `notify.front_door`. It works
   with the standard `notify.send_message` action (message and title).
-- The `anypush.send` action also sets the priority (low, normal or high) and a link that opens
-  when the notification is tapped.
+- The `anypush.send` action also sets the priority (low, normal or high), a link that opens when
+  the notification is tapped, a ring (for what cannot wait) and a picture.
+- The `anypush.ask` action sends a question with answers to tap, a typed reply, or both. With a
+  wait it returns the answer to your automation, so Home Assistant can act on what you decided
+  from your phone.
 - The `anypush.heartbeat` action reports the exit status of a job. Status `0` is a silent
   heartbeat: no notification, and it restarts the channel's "tell me when this goes quiet" clock.
   Status `1` to `255` sends a high-priority alert "Exited with status N", at most once an hour per
@@ -93,6 +96,30 @@ Target: one or more anypush notify entities.
 | `title`    | no       | at most 256 characters                                      |
 | `priority` | no       | `low`, `normal` or `high`; without it, anypush uses normal  |
 | `url`      | no       | an http or https link, opened when the notification is tapped |
+| `ring`     | no       | `true`: the phone rings, where the channel allows it; otherwise the message arrives without ringing |
+| `image`    | no       | the https address of a PNG, JPEG or WebP picture of at most 5 MB, shown with the message |
+
+### `anypush.ask`
+
+Target: one or more anypush notify entities. Returns a response when called with a response variable.
+
+| Field      | Required | Notes                                                              |
+| ---------- | -------- | ------------------------------------------------------------------ |
+| `message`  | yes      | the question, 1 to 4096 characters                                 |
+| `title`    | no       | at most 256 characters                                             |
+| `choices`  | no*      | 2 to 8 answers to tap, each up to 32 characters                    |
+| `reply`    | no*      | `true`: the person may type an answer, alone or beside the choices |
+| `default`  | no       | one of the choices: the answer when the question expires and nobody answered |
+| `expires`  | no       | how long the question stays open, such as `30m` or `2h`; default 24 hours, at most 7 days |
+| `wait`     | no       | seconds to wait for the answer, `0` to `900`; with `0` the action returns at once |
+| `ring`     | no       | as in `anypush.send`                                               |
+| `image`    | no       | as in `anypush.send`                                               |
+
+\* A question needs `choices`, `reply: true`, or both.
+
+The response has `answer` (what the person tapped or typed; none until they answer), `timed_out`
+(`true` when the wait ran out), `status` and `id`. A typed reply is free text from a person: compare
+it, and do not put it into a shell command or a template that runs code.
 
 ### `anypush.heartbeat`
 
@@ -105,6 +132,34 @@ In the action editor, pick the channel from the list. To see its `config_entry_i
 the editor to YAML mode after picking it. A check-in channel does not take exit statuses.
 
 ## Examples
+
+### Ask before opening the garage door
+
+The automation waits for your answer on your phone, up to two minutes, and acts on it. If nobody
+answers, nothing happens.
+
+```yaml
+automation:
+  - alias: "Garage door request"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.car_at_gate
+        to: "on"
+    actions:
+      - action: anypush.ask
+        target:
+          entity_id: notify.front_door
+        data:
+          message: "Your car is at the gate. Open the garage door?"
+          choices: ["Open", "Leave it"]
+          wait: 120
+        response_variable: reply
+      - if: "{{ reply['notify.front_door'].answer == 'Open' }}"
+        then:
+          - action: cover.open_cover
+            target:
+              entity_id: cover.garage_door
+```
 
 ### Tell me when the front door opens
 

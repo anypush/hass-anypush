@@ -77,7 +77,7 @@ async def test_send_message_with_title(
     assert method.upper() == "POST"
     assert str(url) == CHANNEL_URL
     assert data == {"message": "The front door opened", "title": "Home"}
-    assert headers["User-Agent"] == "anypush-hass/0.1.0"
+    assert headers["User-Agent"] == "anypush-hass/0.2.0"
 
     state = hass.states.get(ENTITY_ID)
     assert state is not None

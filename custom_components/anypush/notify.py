@@ -1,7 +1,10 @@
 """Notify entity for an anypush channel."""
 
+from typing import Any
+
 from homeassistant.components.notify import NotifyEntity, NotifyEntityFeature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -48,7 +51,46 @@ class AnypushNotifyEntity(NotifyEntity):
         title: str | None = None,
         priority: str | None = None,
         url: str | None = None,
+        ring: bool = False,
+        image: str | None = None,
     ) -> None:
-        """Send a message with priority and tap link (the anypush.send action)."""
-        await self._channel.async_send(message, title=title, priority=priority, url=url)
+        """Send a message with priority, tap link, ring and picture (anypush.send)."""
+        await self._channel.async_send(
+            message, title=title, priority=priority, url=url, ring=ring, image=image
+        )
         self._async_record_notification()
+
+    async def async_ask(
+        self,
+        message: str,
+        title: str | None = None,
+        choices: list[str] | None = None,
+        reply: bool = False,
+        default: str | None = None,
+        expires: str | None = None,
+        wait: int = 0,
+        ring: bool = False,
+        image: str | None = None,
+    ) -> dict[str, Any]:
+        """Ask a question and return the answer (the anypush.ask action)."""
+        if not choices and not reply:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="ask_needs_answers"
+            )
+        if default and default not in (choices or []):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="default_not_a_choice"
+            )
+        result = await self._channel.async_ask(
+            message,
+            title=title,
+            choices=choices,
+            reply=reply,
+            default=default,
+            expires=expires,
+            wait=wait,
+            ring=ring,
+            image=image,
+        )
+        self._async_record_notification()
+        return result

@@ -22,6 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
 MAX_SERVER_TEXT = 300
 REDACTED = "***"
+ASK_TIMEOUT_MARGIN = 30
 
 
 def parse_token(value: str) -> str | None:
@@ -58,6 +59,8 @@ class AnypushChannel:
         title: str | None = None,
         priority: str | None = None,
         url: str | None = None,
+        ring: bool = False,
+        image: str | None = None,
     ) -> None:
         """Send a message to the channel."""
         payload: dict[str, Any] = {"message": message}
@@ -67,6 +70,10 @@ class AnypushChannel:
             payload["priority"] = priority
         if url:
             payload["url"] = url
+        if ring:
+            payload["ring"] = True
+        if image:
+            payload["image"] = image
         answer = await self._async_post(self._url, payload)
         _LOGGER.debug(
             "anypush channel %s accepted message %s (duplicate: %s)",
@@ -75,13 +82,81 @@ class AnypushChannel:
             answer.get("duplicate"),
         )
 
+    async def async_ask(
+        self,
+        message: str,
+        *,
+        title: str | None = None,
+        choices: list[str] | None = None,
+        reply: bool = False,
+        default: str | None = None,
+        expires: str | None = None,
+        wait: int = 0,
+        ring: bool = False,
+        image: str | None = None,
+    ) -> dict[str, Any]:
+        """Ask a question, wait up to ``wait`` seconds, and return what is known.
+
+        The result has the message id, the answer (None until someone
+        answers), whether the wait ran out and the ask's status. It never has
+        the status address: that address holds the channel token.
+        """
+        ask: dict[str, Any] = {}
+        if choices:
+            ask["choices"] = choices
+        if reply:
+            ask["reply"] = True
+        if default:
+            ask["default"] = default
+        if expires:
+            ask["expires"] = expires
+        if wait:
+            ask["wait"] = wait
+        payload: dict[str, Any] = {"message": message, "ask": ask}
+        if title:
+            payload["title"] = title
+        if ring:
+            payload["ring"] = True
+        if image:
+            payload["image"] = image
+        # A held request stays open until the answer comes: give it the wait
+        # and a margin, and say so in the error if it still times out.
+        timeout = (
+            aiohttp.ClientTimeout(total=wait + ASK_TIMEOUT_MARGIN)
+            if wait
+            else REQUEST_TIMEOUT
+        )
+        body = await self._async_post(
+            self._url,
+            payload,
+            timeout=timeout,
+            timeout_key="ask_timeout" if wait else "timeout",
+        )
+        _LOGGER.debug(
+            "anypush channel %s accepted question %s", self._log_ref, body.get("id")
+        )
+        answer = body.get("answer")
+        details = body.get("ask")
+        status = details.get("status") if isinstance(details, dict) else None
+        return {
+            "id": body.get("id"),
+            "answer": answer if isinstance(answer, str) else None,
+            "timed_out": body.get("timed_out") is True,
+            "status": status if isinstance(status, str) else None,
+        }
+
     async def async_heartbeat(self, status: int) -> None:
         """Report a job's exit status (0 is a silent heartbeat)."""
         await self._async_post(f"{self._url}/{status}", None)
         _LOGGER.debug("anypush channel %s took exit status %s", self._log_ref, status)
 
     async def _async_post(
-        self, url: str, payload: dict[str, Any] | None
+        self,
+        url: str,
+        payload: dict[str, Any] | None,
+        *,
+        timeout: aiohttp.ClientTimeout = REQUEST_TIMEOUT,
+        timeout_key: str = "timeout",
     ) -> dict[str, Any]:
         """POST to the channel and map every failure to a clear error."""
         try:
@@ -89,7 +164,7 @@ class AnypushChannel:
                 url,
                 json=payload,
                 headers={"User-Agent": USER_AGENT},
-                timeout=REQUEST_TIMEOUT,
+                timeout=timeout,
                 allow_redirects=False,
             ) as response:
                 status = response.status
@@ -98,7 +173,7 @@ class AnypushChannel:
         except TimeoutError:
             # "from None": the chained exception could carry the address.
             raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="timeout"
+                translation_domain=DOMAIN, translation_key=timeout_key
             ) from None
         except aiohttp.ClientError as err:
             raise HomeAssistantError(

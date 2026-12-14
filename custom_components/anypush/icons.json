@@ -3,6 +3,9 @@
     "send": {
       "service": "mdi:message-arrow-right"
     },
+    "ask": {
+      "service": "mdi:comment-question"
+    },
     "heartbeat": {
       "service": "mdi:heart-pulse"
     }

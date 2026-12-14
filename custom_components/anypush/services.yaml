@@ -29,6 +29,70 @@ send:
       selector:
         text:
           type: url
+    ring:
+      default: false
+      selector:
+        boolean:
+    image:
+      example: "https://example.com/snapshots/door.png"
+      selector:
+        text:
+          type: url
+
+ask:
+  target:
+    entity:
+      domain: notify
+      integration: anypush
+  fields:
+    message:
+      required: true
+      example: "Open the garage door?"
+      selector:
+        text:
+          multiline: true
+    title:
+      example: "Garage"
+      selector:
+        text:
+    choices:
+      example: '["Open", "Leave it"]'
+      selector:
+        select:
+          options: []
+          custom_value: true
+          multiple: true
+    reply:
+      default: false
+      selector:
+        boolean:
+    default:
+      example: "Leave it"
+      selector:
+        text:
+    expires:
+      example: "30m"
+      selector:
+        text:
+    wait:
+      default: 0
+      example: 120
+      selector:
+        number:
+          min: 0
+          max: 900
+          step: 1
+          unit_of_measurement: "s"
+          mode: box
+    ring:
+      default: false
+      selector:
+        boolean:
+    image:
+      example: "https://example.com/snapshots/door.png"
+      selector:
+        text:
+          type: url
 
 heartbeat:
   fields:

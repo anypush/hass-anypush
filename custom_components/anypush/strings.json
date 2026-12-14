@@ -58,6 +58,15 @@
     },
     "unexpected_status": {
       "message": "anypush answered with an unexpected HTTP status {status}."
+    },
+    "ask_timeout": {
+      "message": "anypush did not answer within the wait and a margin. The question may be open on the phone."
+    },
+    "ask_needs_answers": {
+      "message": "A question needs answers to tap or a typed reply: set answers, or turn on typed reply."
+    },
+    "default_not_a_choice": {
+      "message": "The default answer must be one of the answers."
     }
   },
   "selector": {
@@ -72,7 +81,7 @@
   "services": {
     "send": {
       "name": "Send a message",
-      "description": "Sends a message to anypush channels, with a priority and a link that opens when the notification is tapped.",
+      "description": "Sends a message to anypush channels, with a priority, a link that opens when the notification is tapped, a ring and a picture.",
       "fields": {
         "message": {
           "name": "Message",
@@ -89,6 +98,56 @@
         "url": {
           "name": "Tap link",
           "description": "An http or https link that opens when the notification is tapped."
+        },
+        "ring": {
+          "name": "Ring",
+          "description": "Make the phone ring, for what cannot wait. It rings where the channel allows it; otherwise the message arrives without ringing."
+        },
+        "image": {
+          "name": "Picture",
+          "description": "The https address of a PNG, JPEG or WebP picture of at most 5 MB, shown with the message."
+        }
+      }
+    },
+    "ask": {
+      "name": "Ask a question",
+      "description": "Sends a question with answers to tap, a typed reply, or both. With a wait, the action waits for the answer and returns it: answer (empty when nobody answered in time), timed_out, status and id. Use a response variable to read it.",
+      "fields": {
+        "message": {
+          "name": "Question",
+          "description": "The question, 1 to 4096 characters."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Shown above the question, at most 256 characters."
+        },
+        "choices": {
+          "name": "Answers",
+          "description": "2 to 8 answers to tap, each up to 32 characters."
+        },
+        "reply": {
+          "name": "Typed reply",
+          "description": "Let the person type an answer, alone or beside the answers to tap."
+        },
+        "default": {
+          "name": "Default answer",
+          "description": "One of the answers: the answer when the question expires and nobody answered."
+        },
+        "expires": {
+          "name": "Expires after",
+          "description": "How long the question stays open, such as 30m or 2h. Without it, 24 hours; at most 7 days."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Seconds to wait for the answer, 0 to 900. With 0 the action returns at once and the answer stays on the phone."
+        },
+        "ring": {
+          "name": "Ring",
+          "description": "Make the phone ring, for what cannot wait. It rings where the channel allows it."
+        },
+        "image": {
+          "name": "Picture",
+          "description": "The https address of a PNG, JPEG or WebP picture of at most 5 MB, shown with the question."
         }
       }
     },
