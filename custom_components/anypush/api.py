@@ -138,11 +138,13 @@ class AnypushChannel:
         answer = body.get("answer")
         details = body.get("ask")
         status = details.get("status") if isinstance(details, dict) else None
+        via = details.get("answered_via") if isinstance(details, dict) else None
         return {
             "id": body.get("id"),
             "answer": answer if isinstance(answer, str) else None,
             "timed_out": body.get("timed_out") is True,
             "status": status if isinstance(status, str) else None,
+            "answered_via": via if isinstance(via, str) else None,
         }
 
     async def async_heartbeat(self, status: int) -> None:

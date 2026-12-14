@@ -111,7 +111,7 @@
     },
     "ask": {
       "name": "Ask a question",
-      "description": "Sends a question with answers to tap, a typed reply, or both. With a wait, the action waits for the answer and returns it: answer (empty when nobody answered in time), timed_out, status and id. Use a response variable to read it.",
+      "description": "Sends a question with answers to tap, a typed reply, or both. With a wait, the action waits for the answer and returns it: answer, timed_out, status, answered_via and id. When the wait runs out the question closes with its default answer, if it has one, and answered_via is default. Use a response variable to read it.",
       "fields": {
         "message": {
           "name": "Question",
@@ -131,7 +131,7 @@
         },
         "default": {
           "name": "Default answer",
-          "description": "One of the answers: the answer when the question expires and nobody answered."
+          "description": "One of the answers: the answer when the wait runs out or the question expires and nobody answered. Choose the safe one."
         },
         "expires": {
           "name": "Expires after",

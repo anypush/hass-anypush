@@ -109,7 +109,7 @@ Target: one or more anypush notify entities. Returns a response when called with
 | `title`    | no       | at most 256 characters                                             |
 | `choices`  | no*      | 2 to 8 answers to tap, each up to 32 characters                    |
 | `reply`    | no*      | `true`: the person may type an answer, alone or beside the choices |
-| `default`  | no       | one of the choices: the answer when the question expires and nobody answered |
+| `default`  | no       | one of the choices: the answer when the wait runs out or the question expires and nobody answered; choose the safe one |
 | `expires`  | no       | how long the question stays open, such as `30m` or `2h`; default 24 hours, at most 7 days |
 | `wait`     | no       | seconds to wait for the answer, `0` to `900`; with `0` the action returns at once |
 | `ring`     | no       | as in `anypush.send`                                               |
@@ -117,9 +117,12 @@ Target: one or more anypush notify entities. Returns a response when called with
 
 \* A question needs `choices`, `reply: true`, or both.
 
-The response has `answer` (what the person tapped or typed; none until they answer), `timed_out`
-(`true` when the wait ran out), `status` and `id`. A typed reply is free text from a person: compare
-it, and do not put it into a shell command or a template that runs code.
+The response has `answer` (what the person tapped or typed), `timed_out` (`true` when the wait ran
+out), `answered_via` (`app` or `notification` for a person, `default` for a timer), `status` and `id`.
+When the wait runs out the question closes with its `default` as the answer and `answered_via` is
+`default`; with no default `answer` is empty and the question stays open on the phone. A typed reply
+is free text from a person: compare it, and do not put it into a shell command or a template that
+runs code.
 
 ### `anypush.heartbeat`
 

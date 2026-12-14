@@ -264,7 +264,7 @@ async def test_ask_waits_and_returns_the_answer(
     )
 
     assert response == {
-        ENTITY_ID: {"id": 11, "answer": "Open", "timed_out": False, "status": "answered"}
+        ENTITY_ID: {"id": 11, "answer": "Open", "timed_out": False, "status": "answered", "answered_via": None}
     }
     assert "status_url" not in str(response)
     _, url, data, _ = aioclient_mock.mock_calls[0]
@@ -305,6 +305,7 @@ async def test_ask_that_nobody_answered(
         "answer": None,
         "timed_out": True,
         "status": "waiting",
+        "answered_via": None,
     }
 
 
@@ -383,3 +384,43 @@ async def test_ask_that_times_out_says_the_question_may_be_open(
         )
     assert err.value.translation_key == "ask_timeout"
     assert FAKE_TOKEN not in str(err.value)
+
+
+async def test_ask_whose_wait_ran_out_with_a_default_says_so(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """The default answers when the wait runs out, and answered_via says it was a timer."""
+    aioclient_mock.post(
+        CHANNEL_URL,
+        status=200,
+        json={
+            "id": 14,
+            "answer": "Leave it",
+            "timed_out": True,
+            "ask": {"status": "expired", "answered_via": "default"},
+        },
+    )
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        "ask",
+        {
+            "entity_id": ENTITY_ID,
+            "message": "Open?",
+            "choices": ["Open", "Leave it"],
+            "default": "Leave it",
+            "wait": 5,
+        },
+        blocking=True,
+        return_response=True,
+    )
+
+    assert response[ENTITY_ID] == {
+        "id": 14,
+        "answer": "Leave it",
+        "timed_out": True,
+        "status": "expired",
+        "answered_via": "default",
+    }
